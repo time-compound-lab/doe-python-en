@@ -198,8 +198,8 @@ print(len(got), "assignments")
 for k, n in enumerate(NAMES):
     g, f = got[:, k], full[k]
     rev = (g * f < 0).mean()
-    print(f"{f:6.1f}{g.min():7.1f}{g.max():7.1f}"
-          f"{rev:4.0%} {n}")
+    print(f"{f:6.1f}{g.min():7.1f}"
+          f"{g.max():7.1f}{rev:4.0%} {n}")
 
 
 # also in doe.py

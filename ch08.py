@@ -120,8 +120,9 @@ for k, name in enumerate("ABCD"):
     g1 = gap(first[:, k], y1)
     g2 = gap(second[:, k], y2)
     mid, half = (g1 + g2) / 2, (g1 - g2) / 2
-    print(f"{name}{g1:7.1f}{g2:7.1f}"
-          f"{mid:9.1f}{half:10.1f}")
+    print(f"{name}{g1:7.1f}"
+          f"{g2:7.1f}{mid:9.1f}"
+          f"{half:10.1f}")
 
 
 both = np.vstack([first, second])
@@ -135,7 +136,8 @@ t = anova(np.concatenate([y1, y2]), d,
 def sheet(cols, levels, table=L8, repeat=1, seed=0,
           excel=False):
     """Run order and settings. levels: two values"""
-    order = np.random.default_rng(seed).permutation(
+    rng = np.random.default_rng(seed)
+    order = rng.permutation(
         np.repeat(range(len(table)), repeat))
     rows = [["run", "row", *cols]]
     for i, r in enumerate(order, 1):

@@ -170,7 +170,8 @@ def need(diff, k=2, goal=0.8):
 def sheet(cols, levels, table=L8, repeat=1, seed=0,
           excel=False):
     """Run order and settings. levels: two values"""
-    order = np.random.default_rng(seed).permutation(
+    rng = np.random.default_rng(seed)
+    order = rng.permutation(
         np.repeat(range(len(table)), repeat))
     rows = [["run", "row", *cols]]
     for i, r in enumerate(order, 1):

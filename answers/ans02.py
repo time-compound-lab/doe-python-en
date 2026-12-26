@@ -35,6 +35,8 @@ print(f"p {t.pvalue:.4f}  {r[4]:.4f}")
 
 
 rng = np.random.default_rng(0)
-ps = [stats.f_oneway(*rng.normal(size=(3, 2))).pvalue
-      for _ in range(10000)]
+ps = []
+for _ in range(10000):
+    three = rng.normal(size=(3, 2))
+    ps.append(stats.f_oneway(*three).pvalue)
 print(f"{np.mean(np.array(ps) < 0.05):.1%}")

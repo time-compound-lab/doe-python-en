@@ -6,7 +6,8 @@ import numpy as np
 from scipy import stats
 
 # plain decimals, lines wrapped at 34 characters
-np.set_printoptions(suppress=True, linewidth=34)
+np.set_printoptions(
+    suppress=True, linewidth=34)
 
 
 def hill(t, m):
@@ -172,6 +173,8 @@ print(f"pres. {p:.0f} ratio {h:.1f} pred {low:.1f}")
 grid = np.linspace(-1, 1, 41)
 U, V = [g.ravel() for g in np.meshgrid(grid, grid)]
 inside = U ** 2 + V ** 2 <= 1.0001
+# keep the gas ratio at 5 or more (peeling)
+inside &= 6 + 4 * V >= 4.99
 Z1, Z2 = [surface(U[inside], V[inside])
           @ np.linalg.lstsq(X, y)[0]
           for y in (uneven, stress)]
