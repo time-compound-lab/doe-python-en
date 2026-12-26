@@ -54,12 +54,14 @@ def anova(y, d, *terms, show=True):
         out[t] = SS, df, SS / df, F, p
     out["e"], out["T"] = (left, dfe, MSE), total
     if show:
-        w = "6.2f", "6.2f", "6.4f"
         head = "{:>10}{:>3}{:>7}{:>7}{:>7}"
         print(head.format("SS", "df", "MS", "F", "p"))
         for t, r in out.items():
-            print(f"{t:3} {r[0]:6.2f}{r[1]:3}", *(
-                f"{x:{k}}" for x, k in zip(r[2:], w)))
+            # one decimal place from 1,000 up
+            c = [f"{x:6.{1 + (x < 1000)}f}"
+                 for x in r[:4]]
+            print(f"{t:3} {c[0]}{r[1]:3}", *c[2:],
+                  *(f"{p:6.4f}" for p in r[4:]))
     return out
 
 

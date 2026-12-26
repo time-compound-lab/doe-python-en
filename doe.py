@@ -37,12 +37,14 @@ def anova(y, d, *terms, show=True):
         out[t] = SS, df, SS / df, F, p
     out["e"], out["T"] = (left, dfe, MSE), total
     if show:
-        w = "6.2f", "6.2f", "6.4f"
         head = "{:>10}{:>3}{:>7}{:>7}{:>7}"
         print(head.format("SS", "df", "MS", "F", "p"))
         for t, r in out.items():
-            print(f"{t:3} {r[0]:6.2f}{r[1]:3}", *(
-                f"{x:{k}}" for x, k in zip(r[2:], w)))
+            # one decimal place from 1,000 up
+            c = [f"{x:6.{1 + (x < 1000)}f}"
+                 for x in r[:4]]
+            print(f"{t:3} {c[0]}{r[1]:3}", *c[2:],
+                  *(f"{p:6.4f}" for p in r[4:]))
     return out
 
 
@@ -165,15 +167,22 @@ def need(diff, k=2, goal=0.8):
     return n
 
 
-def sheet(cols, levels, table=L8, repeat=1, seed=0):
+def sheet(cols, levels, table=L8, repeat=1, seed=0,
+          excel=False):
     """Run order and settings. levels: two values"""
     order = np.random.default_rng(seed).permutation(
         np.repeat(range(len(table)), repeat))
-    print("run", "row", *levels, sep="\t")
+    rows = [["run", "row", *cols]]
     for i, r in enumerate(order, 1):
-        row = [levels[k][table[r, c - 1]]
-               for k, c in cols.items()]
-        print(i, r + 1, *row, sep="\t")
+        rows.append([str(i), str(r + 1)] + [
+            str(levels[k][table[r, c - 1]])
+            for k, c in cols.items()])
+    # pad every column to its longest entry
+    wide = [max(map(len, c)) for c in zip(*rows)]
+    for row in rows:
+        line = [x.ljust(w) for x, w in zip(row, wide)]
+        print("\t".join(row) if excel
+              else " ".join(line).rstrip())
 
 
 def axes(X):

@@ -132,15 +132,22 @@ t = anova(np.concatenate([y1, y2]), d,
 
 
 # also in doe.py
-def sheet(cols, levels, table=L8, repeat=1, seed=0):
+def sheet(cols, levels, table=L8, repeat=1, seed=0,
+          excel=False):
     """Run order and settings. levels: two values"""
     order = np.random.default_rng(seed).permutation(
         np.repeat(range(len(table)), repeat))
-    print("run", "row", *levels, sep="\t")
+    rows = [["run", "row", *cols]]
     for i, r in enumerate(order, 1):
-        row = [levels[k][table[r, c - 1]]
-               for k, c in cols.items()]
-        print(i, r + 1, *row, sep="\t")
+        rows.append([str(i), str(r + 1)] + [
+            str(levels[k][table[r, c - 1]])
+            for k, c in cols.items()])
+    # pad every column to its longest entry
+    wide = [max(map(len, c)) for c in zip(*rows)]
+    for row in rows:
+        line = [x.ljust(w) for x, w in zip(row, wide)]
+        print("\t".join(row) if excel
+              else " ".join(line).rstrip())
 
 
 sheet({"temp": 1, "time": 2, "press": 4, "primer": 7},
